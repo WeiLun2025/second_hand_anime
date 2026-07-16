@@ -38,87 +38,80 @@ const handleCheckout = async () => {
   <Teleport to="body">
     <div
       v-if="isOpen"
-      class="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm transition-opacity"
+      class="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm transition-opacity"
       @click="emit('close')"
     ></div>
 
     <div
-      class="fixed top-0 right-0 z-50 h-full w-full md:w-96 bg-slate-900 border-l border-slate-700 shadow-2xl transform transition-transform duration-300 ease-in-out flex flex-col"
+      class="fixed inset-y-0 right-0 z-50 w-full max-w-md bg-slate-800 border-l border-slate-700 flex flex-col shadow-2xl transform transition-transform duration-300 ease-in-out"
       :class="isOpen ? 'translate-x-0' : 'translate-x-full'"
     >
-      <div class="px-6 py-4 border-b border-slate-800 flex items-center justify-between bg-slate-800/50">
-        <h2 class="text-lg font-bold text-white flex items-center gap-2">
-          <span>📝</span> 預約喊單車
+      <div class="p-6 border-b border-slate-700 flex items-center justify-between">
+        <h2 class="text-lg font-bold text-slate-100 flex items-center gap-2">
+          <i class="fa-solid fa-clipboard-list text-indigo-400"></i> 我的預約喊單車
         </h2>
-        <button @click="emit('close')" class="text-slate-400 hover:text-white transition-colors">
-          <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
-          </svg>
+        <button @click="emit('close')" class="text-slate-400 hover:text-slate-200 text-xl transition-colors focus:outline-none">
+          <i class="fa-solid fa-xmark"></i>
         </button>
       </div>
 
-      <div class="flex-grow overflow-y-auto p-6 custom-scrollbar">
-        <div v-if="cartStore.items.length === 0" class="h-full flex flex-col items-center justify-center text-slate-500">
-          <svg xmlns="http://www.w3.org/2000/svg" class="h-16 w-16 mb-4 opacity-50" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z" />
-          </svg>
-          <p>目前還沒有放入任何商品喔！</p>
+      <div class="flex-grow overflow-y-auto p-6 space-y-4 custom-scrollbar">
+        <div v-if="cartStore.items.length === 0" class="text-center py-12 text-slate-500 h-full flex flex-col items-center justify-center">
+          <i class="fa-solid fa-basket-shopping text-4xl mb-3 opacity-50 block"></i>
+          <p class="text-sm">喊單車空空的！</p>
         </div>
 
-        <ul v-else class="space-y-4">
-          <li v-for="item in cartStore.items" :key="item.id" class="flex gap-4 bg-slate-800 p-3 rounded-xl border border-slate-700">
-            <img :src="item.images[0]" :alt="item.title" class="w-16 h-20 object-cover rounded-lg bg-slate-900 shrink-0" />
-            
-            <div class="flex-grow flex flex-col justify-between">
-              <div>
-                <span class="text-[10px] bg-slate-700 text-slate-300 px-1.5 py-0.5 rounded mb-1 inline-block">{{ item.tag }}</span>
-                <h4 class="text-sm font-medium text-slate-200 line-clamp-2 leading-snug">{{ item.title }}</h4>
-              </div>
-              <div class="flex items-center justify-between mt-2">
-                <span class="text-emerald-400 font-bold">${{ item.price }}</span>
-                <button @click="cartStore.removeFromCart(item.id)" class="text-red-400 hover:text-red-300 text-xs flex items-center gap-1 transition-colors">
-                  <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
-                  </svg>
-                  移除
-                </button>
-              </div>
+        <template v-else>
+          <div 
+            v-for="item in cartStore.items" 
+            :key="item.id" 
+            class="bg-slate-900 border border-slate-700/60 rounded-xl p-3 flex items-center gap-3"
+          >
+            <div class="w-12 h-16 shrink-0 bg-slate-950 rounded overflow-hidden flex items-center justify-center">
+              <img v-if="item.images && item.images.length > 0" :src="item.images[0]" :alt="item.title" class="w-full h-full object-cover" />
+              <i v-else class="fa-solid text-slate-700" :class="item.category === '輕小說' ? 'fa-book' : 'fa-image'"></i>
             </div>
-          </li>
-        </ul>
+            
+            <div class="flex-grow">
+              <h4 class="text-sm font-medium text-slate-200 line-clamp-1">{{ item.title }}</h4>
+              <p class="text-xs text-amber-400 font-semibold mt-1">$ {{ item.price }}</p>
+            </div>
+
+            <button 
+              @click="cartStore.removeFromCart(item.id)" 
+              class="text-slate-500 hover:text-rose-400 transition p-2 text-sm focus:outline-none"
+              title="移除商品"
+            >
+              <i class="fa-solid fa-trash-can"></i>
+            </button>
+          </div>
+        </template>
       </div>
 
-      <div v-if="cartStore.items.length > 0" class="border-t border-slate-800 p-6 bg-slate-900">
+      <div v-if="cartStore.items.length > 0" class="p-6 border-t border-slate-700 bg-slate-800/50">
         <div class="flex items-center justify-between mb-4">
-          <span class="text-slate-400 font-medium">總計金額</span>
-          <span class="text-2xl font-black text-emerald-400">${{ cartStore.totalPrice }}</span>
+          <span class="text-sm text-slate-400">預估小計金額</span>
+          <span class="text-2xl font-bold text-amber-400">${{ cartStore.totalPrice }}</span>
         </div>
         
         <button
           @click="handleCheckout"
           :class="[
-            'w-full py-4 rounded-xl font-bold text-lg flex items-center justify-center gap-2 transition-all duration-300 shadow-lg',
+            'w-full py-3 rounded-xl font-semibold transition flex items-center justify-center gap-2 shadow-lg',
             isCopied 
-              ? 'bg-emerald-500 text-white shadow-emerald-500/20' 
-              : 'bg-indigo-600 text-white hover:bg-indigo-500 shadow-indigo-500/25'
+              ? 'bg-emerald-500 hover:bg-emerald-400 text-white shadow-emerald-500/20' 
+              : 'bg-indigo-600 hover:bg-indigo-500 text-white shadow-indigo-500/20'
           ]"
         >
-          <svg v-if="isCopied" xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
-          </svg>
-          <svg v-else xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
-          </svg>
-          {{ isCopied ? '已複製！準備跳轉...' : '一鍵複製並私訊賣家' }}
+          <i class="fa-solid" :class="isCopied ? 'fa-check' : 'fa-copy'"></i>
+          {{ isCopied ? '已複製！準備跳轉...' : '一鍵複製並前往私訊喊單' }}
         </button>
-        <p class="text-xs text-slate-500 mt-3 text-center">點擊後將自動複製清單，並為您開啟社群私訊視窗</p>
       </div>
     </div>
   </Teleport>
 </template>
 
 <style scoped>
-/* 沿用原本的自訂卷軸樣式 */
 .custom-scrollbar::-webkit-scrollbar {
   width: 6px;
 }

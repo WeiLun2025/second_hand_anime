@@ -7,75 +7,98 @@ const props = defineProps<{
   product: {
     id: string
     title: string
+    category: string
+    tag: string
     price: number
     images: string[]
-    status: string // 'active' 或 'sold'
-    tag: string    // 作品標籤 (例如：妮姬、碧藍航線、芙莉蓮等)
+    status: string
+    desc: string       // 'active' 或 'sold'
+    can_ship: string   // 作品標籤 (例如：妮姬、碧藍航線、芙莉蓮等)
   }
 }>()
 
-// 觸發父層 (index.vue) 打開 Modal 的事件
 const emit = defineEmits(['open-detail'])
 const cartStore = useCartStore()
 
+// 狀態判斷
 const isSoldOut = computed(() => props.product.status === 'sold')
+// 檢查商品是否已經在購物車內
+const isInCart = computed(() => cartStore.items.some(item => item.id === props.product.id))
 
-// 處理加入喊單車邏輯
 const handleAddClick = (e: Event) => {
-  e.stopPropagation() // 阻止事件冒泡，避免同時觸發打開卡片彈窗
-  if (!isSoldOut.value) {
+  e.stopPropagation() // 阻止點擊按鈕時觸發卡片的開啟彈窗事件
+  if (!isSoldOut.value && !isInCart.value) {
     cartStore.addToCart(props.product)
-    // 這裡後續可以加個 Toast 提示「已加入清單」
   }
 }
 </script>
 
 <template>
-  <div
-    class="relative group bg-slate-800 rounded-xl overflow-hidden shadow-lg hover:shadow-2xl hover:-translate-y-1 transition-all duration-300 cursor-pointer border border-slate-700 flex flex-col"
+  <div 
+    class="bg-slate-800 border border-slate-700 rounded-xl overflow-hidden shadow-xl flex flex-col relative group cursor-pointer transition hover:border-slate-500"
     @click="emit('open-detail', product)"
   >
-    <div class="relative aspect-[3/4] bg-slate-900 overflow-hidden shrink-0">
-      <img
-        :src="product.images[0]"
-        :alt="product.title"
-        class="object-cover w-full h-full group-hover:scale-105 transition-transform duration-500"
-        loading="lazy"
+    <div v-if="isSoldOut" class="absolute inset-0 bg-slate-950/70 z-20 flex items-center justify-center backdrop-blur-[1px]">
+      <div class="border-2 border-rose-500 text-rose-500 font-extrabold text-sm px-3 py-1 tracking-widest rounded uppercase transform -rotate-12 shadow-lg">
+        SOLD OUT
+      </div>
+    </div>
+    
+    <div class="relative aspect-[3/4] bg-slate-950 overflow-hidden flex items-center justify-center shrink-0">
+      <div class="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-transparent to-transparent z-10"></div>
+      
+      <img 
+        v-if="product.images && product.images.length > 0"
+        :src="product.images[0]" 
+        :alt="product.title" 
+        class="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition duration-500" 
+        loading="lazy" 
       />
-
-      <div
-        v-if="isSoldOut"
-        class="absolute inset-0 bg-slate-900/60 backdrop-blur-[2px] flex items-center justify-center z-10"
-      >
-        <span class="text-white font-black text-2xl tracking-widest border-4 border-white px-5 py-2 -rotate-12 drop-shadow-md">
-          SOLD OUT
-        </span>
+      <div v-else class="text-slate-700 text-5xl group-hover:scale-105 transition duration-300">
+        <i class="fa-solid" :class="product.category === '輕小說' ? 'fa-book' : 'fa-image'"></i>
       </div>
 
-      <span class="absolute top-2 left-2 bg-indigo-600/90 text-white text-xs px-2.5 py-1 rounded backdrop-blur-md font-medium z-0">
-        {{ product.tag }}
+      <span 
+        :class="product.category === '輕小說' ? 'bg-indigo-600/90' : 'bg-purple-600/90'" 
+        class="absolute top-3 left-3 z-10 text-white text-xs px-2.5 py-1 rounded-md font-medium"
+      >
+        {{ product.category }}
       </span>
     </div>
 
-    <div class="p-4 flex flex-col flex-grow justify-between">
-      <h3 class="text-slate-200 font-medium text-sm md:text-base line-clamp-2 leading-snug">
-        {{ product.title }}
-      </h3>
-      
-      <div class="mt-4 flex items-center justify-between">
-        <span class="text-emerald-400 font-bold tracking-wide text-lg">${{ product.price }}</span>
+    <div class="p-4 flex-grow flex flex-col justify-between">
+      <div>
+        <div class="flex flex-wrap gap-1 mb-2">
+          <span class="text-[11px] bg-slate-700 text-slate-300 px-1.5 py-0.5 rounded">#{{ product.tag }}</span>
+        </div>
+        
+        <h3 class="font-semibold text-slate-100 line-clamp-2 mb-1 group-hover:text-indigo-400 transition-colors duration-200">
+          {{ product.title }}
+        </h3>
+        
+        <p class="text-xs text-slate-400 line-clamp-2 mb-4">{{ product.desc }}</p>
+      </div>
 
-        <button
+      <div>
+        <div class="flex items-baseline justify-between mb-3">
+          <span class="text-xs text-slate-400">售價</span>
+          <span class="text-xl font-bold text-amber-400">${{ product.price }}</span>
+        </div>
+        
+        <button 
           @click="handleAddClick"
-          :disabled="isSoldOut"
+          :disabled="isSoldOut || isInCart"
           :class="[
-            'px-3 py-1.5 rounded-lg text-sm font-bold transition-colors focus:outline-none',
-            isSoldOut
-              ? 'bg-slate-700 text-slate-500 cursor-not-allowed'
-              : 'bg-indigo-500 text-white hover:bg-indigo-400 active:bg-indigo-600 shadow-md hover:shadow-indigo-500/20'
+            'w-full py-2 rounded-lg font-medium text-sm transition flex items-center justify-center gap-2',
+            isSoldOut 
+              ? 'bg-slate-800 text-slate-600 border border-slate-700 cursor-not-allowed' 
+              : isInCart 
+                ? 'bg-slate-700 text-slate-400 cursor-not-allowed' 
+                : 'bg-indigo-600 hover:bg-indigo-500 text-white shadow-md hover:shadow-indigo-500/20'
           ]"
         >
-          {{ isSoldOut ? '已售出' : '放入喊單' }}
+          <i class="fa-solid" :class="isSoldOut ? '' : (isInCart ? 'fa-check' : 'fa-plus')"></i>
+          <span>{{ isSoldOut ? '已售罄' : (isInCart ? '已在喊單車中' : '放入喊單清單') }}</span>
         </button>
       </div>
     </div>
