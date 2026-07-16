@@ -2,28 +2,39 @@
 export default defineNuxtConfig({
   compatibilityDate: '2025-07-15',
   devtools: { enabled: true },
-  modules: [
-    '@nuxtjs/tailwindcss',
-    '@pinia/nuxt',
-  ],
+
   future: {
     compatibilityVersion: 4,
   },
-  
-  // Runtime Config 讓 server API 可以讀取到 .env 的值
+
+  modules: [
+    '@nuxtjs/tailwindcss',
+    '@pinia/nuxt'
+  ],
+
   runtimeConfig: {
     gasApiUrl: process.env.NUXT_GAS_API_URL,
   },
 
-  // 強制設定為 SSG 模式
   routeRules: {
     '/': { prerender: true }
   },
 
+  // 👇 新增這段：引入 FontAwesome CDN 與設定全局字體
   app: {
     head: {
       title: '動漫二手商品',
+      link: [
+        {
+          rel: 'stylesheet',
+          href: 'https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css'
+        }
+      ],
+      style: [
+        {
+          innerHTML: "body { font-family: 'PingFang TC', 'Microsoft JhengHei', sans-serif; }"
+        }
+      ],
     }
   }
-  
 })
